@@ -27,8 +27,8 @@ export function proposalNarrativeBriefFrom(
   };
 }
 
-const narrativeItemSchema = z.string().trim().min(1);
-const requiredNarrativeItemsSchema = z.array(narrativeItemSchema).min(1);
+const narrativeItemSchema = z.string().trim();
+const requiredNarrativeItemsSchema = z.array(narrativeItemSchema);
 
 export const proposalNarrativeSchema = z.strictObject({
   courseOverview: requiredNarrativeItemsSchema,

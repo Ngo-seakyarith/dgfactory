@@ -82,7 +82,7 @@ describe("native OpenRouter structured generation", () => {
 
   test("serializes strict schema, prompts, reasoning, and attribution through the SDK", async () => {
     const result = await generateStructuredOutput({ agent, input: { topic: "Sales" } });
-    expect(result).toEqual({ output: { summary: "Ready" }, mode: "openai", model: "openai/gpt-6-sol" });
+    expect(result).toEqual({ output: { summary: "Ready" }, mode: "openai", model: "anthropic/claude-sonnet-5.6" });
     expect(requests).toHaveLength(1);
     const request = requests[0]!;
     expect(request.url).toBe("https://openrouter.ai/api/v1/chat/completions");
@@ -90,7 +90,7 @@ describe("native OpenRouter structured generation", () => {
     expect(request.headers.get("X-OpenRouter-Title")).toBe("DG Academy Training Production Factory");
     expect(request.headers.get("X-OpenRouter-Metadata")).toBe("enabled");
     const body = await request.json();
-    expect(body.model).toBe("openai/gpt-6-sol");
+    expect(body.model).toBe("anthropic/claude-sonnet-5.6");
     expect(body.stream).toBe(false);
     expect(body.reasoning).toEqual({ effort: brainReasoningEffort });
     expect(body.provider).toEqual({ require_parameters: true });

@@ -12,8 +12,8 @@ const runtimeState =
     lastError: null,
   });
 
-export const brainModel = "openai/gpt-6-sol";
-export const brainReasoningEffort = "medium" as const;
+export const brainModel = "anthropic/claude-sonnet-5.6";
+export const brainReasoningEffort = "low" as const;
 
 export function isBrainApiKeyConfigured() {
   return Boolean(process.env.OPENROUTER_API_KEY);

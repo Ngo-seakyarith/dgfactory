@@ -35,8 +35,8 @@ export function formatBrainSchemaErrors(error: z.ZodError) {
 }
 
 const stringArraySchema = z.array(z.string());
-const requiredTextSchema = z.string().trim().min(1);
-const requiredTextArraySchema = z.array(requiredTextSchema).min(1);
+const requiredTextSchema = z.string().trim();
+const requiredTextArraySchema = z.array(requiredTextSchema);
 const confidenceSchema = z.enum(["low", "medium", "high"]);
 
 const evidenceFindingSchema = z.strictObject({
@@ -74,10 +74,10 @@ export const solutionReviewOutputSchema = z.strictObject({
 }) satisfies BrainOutputSchema<SolutionReviewBrainOutput>;
 
 const implementationPhaseSchema = z.strictObject({
-  name: requiredTextSchema.max(100).describe("A concise client-facing phase name."),
-  duration: z.string().trim().max(80).describe("A supplied or clearly proposed duration; use an empty string when unknown."),
-  activities: z.array(requiredTextSchema.max(240)).min(1).max(5).describe("The distinct work performed during this phase."),
-  deliverables: z.array(requiredTextSchema.max(240)).min(1).max(4).describe("The tangible outputs delivered by this phase."),
+  name: requiredTextSchema.describe("A concise client-facing phase name."),
+  duration: z.string().trim().describe("A supplied or clearly proposed duration; use an empty string when unknown."),
+  activities: z.array(requiredTextSchema).describe("The distinct work performed during this phase."),
+  deliverables: z.array(requiredTextSchema).describe("The tangible outputs delivered by this phase."),
 });
 
 // OpenAI strict structured outputs support nested anyOf, but not oneOf.
@@ -85,27 +85,27 @@ const implementationPhaseSchema = z.strictObject({
 const proposalBlockSchema = z.union([
   z.strictObject({
     type: z.literal("paragraph"),
-    text: requiredTextSchema.max(1400).describe("Connected client-facing prose that explains one argument or recommendation."),
+    text: requiredTextSchema.describe("Connected client-facing prose that explains one argument or recommendation."),
   }),
   z.strictObject({
     type: z.literal("bullet_list"),
-    items: z.array(requiredTextSchema.max(360)).min(1).max(8).describe("Parallel items that are easier to scan as bullets than prose."),
+    items: z.array(requiredTextSchema).describe("Parallel items that are easier to scan as bullets than prose."),
   }),
   z.strictObject({
     type: z.literal("numbered_list"),
-    items: z.array(requiredTextSchema.max(360)).min(1).max(8).describe("Ordered steps whose sequence matters."),
+    items: z.array(requiredTextSchema).describe("Ordered steps whose sequence matters."),
   }),
   z.strictObject({
     type: z.literal("capabilities"),
     items: z.array(z.strictObject({
-      name: requiredTextSchema.max(100).describe("The capability name."),
-      description: requiredTextSchema.max(500).describe("What the capability does and how it fits the proposed solution."),
-      value: z.string().trim().max(300).describe("The practical value for the client; use an empty string when it would repeat the description."),
-    })).min(1).max(8),
+      name: requiredTextSchema.describe("The capability name."),
+      description: requiredTextSchema.describe("What the capability does and how it fits the proposed solution."),
+      value: z.string().trim().describe("The practical value for the client; use an empty string when it would repeat the description."),
+    })),
   }),
   z.strictObject({
     type: z.literal("implementation_phases"),
-    items: z.array(implementationPhaseSchema).min(1).max(6),
+    items: z.array(implementationPhaseSchema),
   }),
 ]);
 
@@ -137,9 +137,9 @@ const requiredGeneratedProposalSections = [
 
 const generatedProposalSectionsSchema = z.array(z.strictObject({
   key: generatedProposalSectionKeySchema.describe("The semantic purpose of this section."),
-  title: requiredTextSchema.max(100).describe("A concise client-facing section heading."),
-  blocks: z.array(proposalBlockSchema).min(1).max(4).describe("Ordered semantic content blocks for this section."),
-})).min(5).max(13).superRefine((sections, context) => {
+  title: requiredTextSchema.describe("A concise client-facing section heading."),
+  blocks: z.array(proposalBlockSchema).describe("Ordered semantic content blocks for this section."),
+})).superRefine((sections, context) => {
   const seen = new Set<string>();
   sections.forEach((section, index) => {
     if (seen.has(section.key)) {
@@ -174,8 +174,8 @@ export const trainingPackageOutputSchema = z.strictObject({
 
 export const syllabusProposalOutputSchema = z.strictObject({
   mapping: z.strictObject({
-    courseTitle: z.string().trim().min(1),
-    clientName: z.string().min(1).nullable(),
+    courseTitle: z.string().trim(),
+    clientName: z.string().nullable(),
     audience: z.string(),
     duration: z.string(),
     context: z.string(),
@@ -400,7 +400,7 @@ export const slideDeckOutputSchema = z.strictObject({
   deck: z.strictObject({
     version: z.literal(2),
     title: requiredTextSchema,
-    slides: z.array(slideDeckSlideSchema).min(1).superRefine(validatePracticalSlideModules),
+    slides: z.array(slideDeckSlideSchema).superRefine(validatePracticalSlideModules),
   }),
 }) satisfies BrainOutputSchema<SlideDeckBrainOutput>;
 
@@ -410,7 +410,7 @@ const workbookActivitySchema = z.strictObject({
   instructions: requiredTextArraySchema,
   reflectionQuestions: requiredTextArraySchema,
   expectedOutput: requiredTextSchema,
-  responseLines: z.number().int().min(3).max(8),
+  responseLines: z.number().describe("Blank writing lines to print, normally 3 to 8."),
 });
 
 export const workbookOutputSchema = z.strictObject({
@@ -424,14 +424,14 @@ export const workbookOutputSchema = z.strictObject({
         title: requiredTextSchema,
         introduction: requiredTextSchema,
         keyPoints: requiredTextArraySchema,
-        activities: z.array(workbookActivitySchema).min(1),
+        activities: z.array(workbookActivitySchema),
         applicationPrompt: requiredTextSchema,
       }),
-    ).min(1),
+    ),
     actionPlan: z.strictObject({
       introduction: requiredTextSchema,
       prompts: requiredTextArraySchema,
-      responseLines: z.number().int().min(3).max(8),
+      responseLines: z.number().describe("Blank writing lines to print, normally 3 to 8."),
     }),
   }),
 }) satisfies BrainOutputSchema<WorkbookBrainOutput>;
@@ -450,7 +450,7 @@ export const facilitatorGuideOutputSchema = z.strictObject({
         objective: requiredTextSchema,
         method: requiredTextSchema,
       }),
-    ).min(1),
+    ),
     sections: z.array(
       z.strictObject({
         title: requiredTextSchema,
@@ -462,14 +462,14 @@ export const facilitatorGuideOutputSchema = z.strictObject({
         expectedOutputs: requiredTextArraySchema,
         transition: requiredTextSchema,
       }),
-    ).min(1),
+    ),
     materialsChecklist: requiredTextArraySchema,
     likelyQuestions: z.array(
       z.strictObject({ question: requiredTextSchema, answer: requiredTextSchema }),
-    ).min(1),
+    ),
     contingencies: z.array(
       z.strictObject({ situation: requiredTextSchema, response: requiredTextSchema }),
-    ).min(1),
+    ),
     closingChecklist: requiredTextArraySchema,
   }),
 }) satisfies BrainOutputSchema<FacilitatorGuideBrainOutput>;
@@ -492,9 +492,9 @@ export const promptLibraryOutputSchema = z.strictObject({
             adaptationTips: requiredTextArraySchema,
             reviewChecks: requiredTextArraySchema,
           }),
-        ).min(1),
+        ),
       }),
-    ).min(1),
+    ),
     responsibleUseChecks: requiredTextArraySchema,
   }),
 }) satisfies BrainOutputSchema<PromptLibraryBrainOutput>;
